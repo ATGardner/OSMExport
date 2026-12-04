@@ -1,13 +1,17 @@
 import type {Server} from 'node:http';
+import {
+  Histogram,
+  Registry,
+  collectDefaultMetrics,
+} from '@prometheus-io/client';
 import express, {type RequestHandler} from 'express';
-import {Histogram, Registry, collectDefaultMetrics} from 'prom-client';
 import {NotFoundError} from './errors.ts';
 import {getLogger} from './logger.ts';
 
 const logger = getLogger('metrics');
 
 /*
- * A dedicated registry rather than prom-client's global one, so importing this
+ * A dedicated registry rather than the library's global one, so importing this
  * module from the CLI entrypoint cannot collide with anything else and tests
  * can build their own. `collectDefaultMetrics` adds the process and Node
  * runtime series — event loop lag, GC pauses, heap and handle counts — which
