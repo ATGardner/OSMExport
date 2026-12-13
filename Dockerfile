@@ -1,4 +1,4 @@
-FROM node:26-alpine@sha256:25872ce423ce85ce4998f8add762111cafba01acd22447fb776e30ec0b11938b
+FROM node:26-alpine@sha256:1901ffc4729c63a7d7da13cd16ed929906263dae22d7f6dad02bdbb0dd4ecad8
 
 LABEL maintainer="Noam \"Amtrak\" Gal"
 
