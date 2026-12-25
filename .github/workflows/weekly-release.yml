@@ -1,0 +1,89 @@
+name: Weekly release
+
+# Merges the open release-please PR once a week, which is what cuts a release.
+# release-please only opens that PR for commits worth releasing (feat, fix or a
+# breaking change), so after a week of chores there is nothing to merge and
+# this does nothing. Run it by hand to release sooner.
+on:
+  schedule:
+    # The repos release on consecutive days from Tuesday, after Monday's Renovate run.
+    - cron: '0 5 * * 3'
+      timezone: Asia/Jerusalem
+  workflow_dispatch:
+
+concurrency:
+  group: weekly-release
+
+permissions: {}
+
+jobs:
+  merge:
+    name: Merge the release PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      checks: read
+      contents: read
+      pull-requests: read
+    steps:
+      # A merge made with GITHUB_TOKEN triggers no workflows, so CI and then
+      # release.yml would never run on the merge commit. The app's does.
+      - id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - name: Merge once its checks are green
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_TOKEN: ${{ steps.app-token.outputs.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          # The head repo is compared because a fork can use any branch name.
+          find_pr() {
+            gh api "repos/$REPO/pulls?state=open&base=main&per_page=100" | jq -c --arg repo "$REPO" '
+              map(select(.head.repo.full_name == $repo
+                and (.head.ref | startswith("release-please--branches--main"))))
+              | first // empty | {number, title, sha: .head.sha}'
+          }
+
+          # Up to 30 minutes, because release-please may have just pushed. The
+          # PR is looked up again each time, since every push changes its head.
+          for _ in $(seq 60); do
+            pr=$(find_pr)
+            if [ -z "$pr" ]; then
+              echo "No open release PR, nothing to release." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            number=$(jq -r .number <<< "$pr")
+            title=$(jq -r .title <<< "$pr")
+            sha=$(jq -r .sha <<< "$pr")
+
+            state=$(gh api "repos/$REPO/commits/$sha/check-runs?per_page=100" | jq -r '
+              .check_runs
+              | if length == 0 or any(.status != "completed") then "pending"
+                elif all(.conclusion | IN("success", "skipped", "neutral")) then "green"
+                else "red" end')
+            echo "#$number at ${sha:0:7}: $state"
+
+            case "$state" in
+              green)
+                # `sha` makes GitHub refuse if the PR moved since the check.
+                GH_TOKEN="$APP_TOKEN" gh api -X PUT "repos/$REPO/pulls/$number/merge" --silent \
+                  -f merge_method=squash -f sha="$sha" \
+                  -f commit_title="$title (#$number)" -f commit_message=
+                echo "Merged #$number: $title" | tee -a "$GITHUB_STEP_SUMMARY"
+                exit 0
+                ;;
+              red)
+                echo "::error::#$number has failing checks, not releasing."
+                exit 1
+                ;;
+            esac
+            sleep 30
+          done
+          echo "::error::Checks on the release PR did not finish in 30 minutes."
+          exit 1
