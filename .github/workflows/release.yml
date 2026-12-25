@@ -46,6 +46,49 @@ jobs:
         with:
           token: ${{ steps.app-token.outputs.token }}
 
+      # release-please has no option to list a dependency once, so the release
+      # PR is rewritten after each update. Both places matter: the changelog is
+      # committed, and the PR body becomes the GitHub release notes on merge.
+      # Cosmetic, so a failure here must not hold up a release.
+      - name: Check out the full history
+        if: steps.release.outputs.prs_created == 'true'
+        continue-on-error: true
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: List each bumped dependency once
+        if: steps.release.outputs.prs_created == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR: ${{ fromJson(steps.release.outputs.pr || '{}').number }}
+          BRANCH: ${{ fromJson(steps.release.outputs.pr || '{}').headBranchName }}
+        run: |
+          set -euo pipefail
+          cd "$(mktemp -d)"
+          dedupe="$GITHUB_WORKSPACE/.github/scripts/dedupe-release-notes.mjs"
+          export GIT_DIR="$GITHUB_WORKSPACE/.git"
+
+          gh api "repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md?ref=$BRANCH" > file.json
+          jq -r .content file.json | base64 -d > old.md
+          node "$dedupe" < old.md > new.md
+          if ! cmp -s old.md new.md; then
+            jq -n --rawfile text new.md --slurpfile file file.json --arg branch "$BRANCH" \
+              '{message: "chore: list each bumped dependency once", branch: $branch,
+                sha: $file[0].sha, content: ($text | @base64)}' |
+              gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md" --input - --silent
+          fi
+
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" | jq -j .body > old.md
+          node "$dedupe" < old.md > new.md
+          if ! cmp -s old.md new.md; then
+            jq -n --rawfile body new.md '{body: $body}' |
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$PR" --input - --silent
+          fi
+
   image:
     name: Tag release image
     needs: release-please
