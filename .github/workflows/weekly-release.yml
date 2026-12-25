@@ -6,7 +6,8 @@ name: Weekly release
 # this does nothing. Run it by hand to release sooner.
 on:
   schedule:
-    - cron: '17 10 * * 1'
+    # The repos release on consecutive days from Tuesday, after Monday's Renovate run.
+    - cron: '0 5 * * 3'
       timezone: Asia/Jerusalem
   workflow_dispatch:
 
