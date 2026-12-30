@@ -1,4 +1,3 @@
-import LatLon from 'geodesy/latlon-ellipsoidal-vincenty.js';
 import type {
   Feature,
   LineString,
@@ -8,6 +7,7 @@ import type {
 } from 'geojson';
 import moment from 'moment';
 import {BadRequestError} from './errors.ts';
+import LatLon from './latLon.ts';
 import {getLogger} from './logger.ts';
 import {observeRelationPoints} from './metrics.ts';
 import {getFullRelation} from './osm/osmWrapper.ts';
