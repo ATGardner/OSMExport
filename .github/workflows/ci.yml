@@ -157,7 +157,7 @@ jobs:
           # result changes when they push is not a suite. The catalog's tags
           # are abandoned — v0.0.12 is from 2023 and predates the Gateway API
           # v1 schemas entirely — so a commit is the only ref worth using.
-          CRD_SCHEMAS: https://raw.githubusercontent.com/datreeio/CRDs-catalog/b2fda0af6c83ddb67f0f3190d0170c5daac622e6/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json
+          CRD_SCHEMAS: https://raw.githubusercontent.com/datreeio/CRDs-catalog/30883252474b5f2f5eba6a187d7bdc40da0678da/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json
           # The two ends of the range the chart claims to support: the floor
           # from Chart.yaml's kubeVersion, and current stable. Only the ends
           # are worth running. These schemas grow by addition, so a field the
