@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.9.2](https://github.com/ATGardner/OSMExport/compare/v2.9.1...v2.9.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** move runtime to Node 26 to match @types/node ([#620](https://github.com/ATGardner/OSMExport/issues/620)) ([4df48d6](https://github.com/ATGardner/OSMExport/commit/4df48d69717333ce3393ce0e4f66a00198e9d114))
+* **deps:** replace deprecated prom-client with @prometheus-io/client ([#693](https://github.com/ATGardner/OSMExport/issues/693)) ([8df6a36](https://github.com/ATGardner/OSMExport/commit/8df6a36a883318a432f3af54b6e5e5b863308dce))
+* **deps:** update dependency @placemarkio/tokml to v0.4.0 ([#635](https://github.com/ATGardner/OSMExport/issues/635)) ([4022911](https://github.com/ATGardner/OSMExport/commit/40229113b625878311436507f4eb1d646b5492b1))
+* **deps:** update dependency express to v5.3.0 ([#627](https://github.com/ATGardner/OSMExport/issues/627)) ([4dbd991](https://github.com/ATGardner/OSMExport/commit/4dbd99160a8e6a5a032833a8acb4c7ce60dab340))
+* **deps:** update dependency gpx-builder to v6.1.0 ([#683](https://github.com/ATGardner/OSMExport/issues/683)) ([ca3394c](https://github.com/ATGardner/OSMExport/commit/ca3394c39c1b493b79367ae6e52f47fa1ca48ee2))
+* **deps:** update dependency moment to v2.31.0 ([#599](https://github.com/ATGardner/OSMExport/issues/599)) ([53ea17a](https://github.com/ATGardner/OSMExport/commit/53ea17a959f7412a843aac3bc1de46269f032009))
+* **deps:** update dependency osm2geojson-lite to v3 ([#677](https://github.com/ATGardner/OSMExport/issues/677)) ([660cce8](https://github.com/ATGardner/OSMExport/commit/660cce84874f7d8503b115b88e6a27fe42e9c203))
+* **deps:** update dependency yargs to v18.2.1 ([#703](https://github.com/ATGardner/OSMExport/issues/703)) ([2fe2721](https://github.com/ATGardner/OSMExport/commit/2fe27211f68ab311eee954bd53156468c2c9cbb1))
+* **docker:** pin the multi-arch node index, not the amd64 manifest ([#728](https://github.com/ATGardner/OSMExport/issues/728)) ([515772c](https://github.com/ATGardner/OSMExport/commit/515772c7c8dfddc778636fbf3485af6358b4c511))
+
 ## [2.9.1](https://github.com/ATGardner/OSMExport/compare/v2.9.0...v2.9.1) (2026-09-11)
 
 
