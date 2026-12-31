@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.9.4](https://github.com/ATGardner/OSMExport/compare/v2.9.3...v2.9.4) (2026-12-31)
+
+
+### Bug Fixes
+
+* **app:** keep the original name of downloaded files ([#743](https://github.com/ATGardner/OSMExport/issues/743)) ([4e21a06](https://github.com/ATGardner/OSMExport/commit/4e21a0676cfe7b9ee936f87f824e477052201716))
+* **osm2gpx:** leave out way points when there are no markers, and add unit tests ([#742](https://github.com/ATGardner/OSMExport/issues/742)) ([da755ac](https://github.com/ATGardner/OSMExport/commit/da755ac157bd917b147ce963f1db8977445da141))
+* **relation:** create all markers on long segments and support markerDiff=0 ([#740](https://github.com/ATGardner/OSMExport/issues/740)) ([36414d5](https://github.com/ATGardner/OSMExport/commit/36414d522e994218f0e085ccfef5a78f31b7e4b5))
+
 ## [2.9.3](https://github.com/ATGardner/OSMExport/compare/v2.9.2...v2.9.3) (2026-12-31)
 
 
