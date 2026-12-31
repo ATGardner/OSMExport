@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {afterEach, describe, it, mock} from 'node:test';
 import type {LineString, MultiLineString} from 'geojson';
+import {BadRequestError} from '../src/errors.ts';
 import {
   getRelationData,
   parseRelationRequest,
@@ -199,5 +200,22 @@ describe('getRelationData markers', () => {
       assert.ok(Math.abs(lon - (i * 1000) / 111319.49) < 1e-6);
       assert.ok(Math.abs(lat) < 1e-6);
     });
+  });
+
+  it('rejects a markerDiff that would create more than 10,000 markers', async () => {
+    mockLongSegment();
+    await assert.rejects(
+      getRelationData({relationId: 12345, markerDiff: 0.25}),
+      BadRequestError,
+    );
+  });
+
+  it('allows a markerDiff that stays just under 10,000 markers', async () => {
+    mockLongSegment();
+    const {markers} = await getRelationData({
+      relationId: 12345,
+      markerDiff: 0.2506,
+    });
+    assert.ok(markers.length > 9_900 && markers.length <= 10_000);
   });
 });

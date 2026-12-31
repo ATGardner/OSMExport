@@ -14,6 +14,12 @@ import {getFullRelation} from './osm/osmWrapper.ts';
 
 const logger = getLogger('relation');
 
+/*
+ * Bounds the work a single request can ask for: a tiny `markerDiff` would
+ * otherwise create millions of markers per kilometre.
+ */
+const MAX_MARKERS = 10_000;
+
 type RelationProps = {
   name: string;
   'name:en'?: string;
@@ -196,6 +202,13 @@ function addMarkers(
         const distance = prevDistance + prevLatLon.distanceTo(latLon);
         const marker = Math.floor(distance / markerDiff);
         if (prevMarker < marker) {
+          // Markers are numbered from 0, so reaching `marker` takes one more.
+          if (marker >= MAX_MARKERS) {
+            throw new BadRequestError(
+              `"markerDiff" is too small for this relation, it would create more than ${MAX_MARKERS} markers`,
+            );
+          }
+
           const bearing = prevLatLon.initialBearingTo(latLon);
           while (prevMarker < marker) {
             prevMarker += 1;
