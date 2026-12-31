@@ -65,8 +65,10 @@ export type RelationExporter = (
 
 function parseRelationId(value: unknown): number {
   const parsed =
-    typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : NaN;
-  if (!Number.isSafeInteger(parsed)) {
+    typeof value === 'number' || typeof value === 'string'
+      ? Number(value)
+      : NaN;
+  if (!Number.isSafeInteger(parsed) || parsed <= 0) {
     throw new BadRequestError('"relationId" must be a numeric OSM relation id');
   }
 
@@ -74,8 +76,13 @@ function parseRelationId(value: unknown): number {
 }
 
 function parseNonNegativeNumber(value: unknown, name: string): number {
-  const parsed =
-    typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN;
+  let parsed = NaN;
+  if (typeof value === 'number') {
+    parsed = value;
+  } else if (typeof value === 'string' && value.trim() !== '') {
+    parsed = Number(value);
+  }
+
   if (!Number.isFinite(parsed) || parsed < 0) {
     throw new BadRequestError(`"${name}" must be a non-negative number`);
   }
@@ -175,6 +182,10 @@ function addMarkers(
   markerDiff: number,
 ): MarkerFeature[] {
   const markers: MarkerFeature[] = [];
+  if (markerDiff === 0) {
+    return markers;
+  }
+
   let prevDistance = 0;
   let prevMarker = 0;
   let prevLatLon: LatLon | null = null;
@@ -185,14 +196,14 @@ function addMarkers(
         const distance = prevDistance + prevLatLon.distanceTo(latLon);
         const marker = Math.floor(distance / markerDiff);
         if (prevMarker < marker) {
-          const distanceToNextMarker = marker * markerDiff - prevDistance;
           const bearing = prevLatLon.initialBearingTo(latLon);
-          const {lat: markerLat, lon: markerLon} = prevLatLon.destinationPoint(
-            distanceToNextMarker,
-            bearing,
-          );
-          markers.push(createMarkerFeature(markerLat, markerLon, marker));
-          prevMarker = marker;
+          while (prevMarker < marker) {
+            prevMarker += 1;
+            const distanceToNextMarker = prevMarker * markerDiff - prevDistance;
+            const {lat: markerLat, lon: markerLon} =
+              prevLatLon.destinationPoint(distanceToNextMarker, bearing);
+            markers.push(createMarkerFeature(markerLat, markerLon, prevMarker));
+          }
         }
 
         prevDistance = distance;
