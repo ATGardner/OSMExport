@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.9.3](https://github.com/ATGardner/OSMExport/compare/v2.9.2...v2.9.3) (2026-12-31)
+
+
+### Bug Fixes
+
+* **metrics:** stop geodesy's Number methods crashing the app on startup ([#735](https://github.com/ATGardner/OSMExport/issues/735)) ([9c85683](https://github.com/ATGardner/OSMExport/commit/9c8568305bf705a7334cd9e09bb55e47a34b1b92))
+
 ## [2.9.2](https://github.com/ATGardner/OSMExport/compare/v2.9.1...v2.9.2) (2026-12-28)
 
 
