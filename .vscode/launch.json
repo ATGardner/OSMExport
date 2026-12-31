@@ -23,7 +23,6 @@
       "args": [
         "getRelation",
         "282071",
-        // "13137517",
         "-s",
         "0",
         "-m",
@@ -34,6 +33,16 @@
         "<node_internals>/**"
       ],
       "program": "${workspaceFolder}/commandLine.ts",
+    },
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Debug Current Test File",
+      "program": "${file}",
+      "runtimeArgs": ["--experimental-test-module-mocks"],
+      "skipFiles": [
+        "<node_internals>/**"
+      ]
     }
   ]
 }
