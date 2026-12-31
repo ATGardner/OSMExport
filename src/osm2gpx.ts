@@ -47,17 +47,21 @@ function createGpx(
     }),
   );
   logger.info(`Creating GPX for ${id}`);
-  builder.setWayPoints(
-    markers.map((mf: MarkerFeature) => {
-      const {
-        properties: {marker},
-        geometry: {
-          coordinates: [lon, lat],
-        },
-      } = mf;
-      return new Point(lat, lon, {name: String(marker)});
-    }),
-  );
+  // An empty list would still be written, as a `wpt` without coordinates.
+  if (markers.length) {
+    builder.setWayPoints(
+      markers.map((mf: MarkerFeature) => {
+        const {
+          properties: {marker},
+          geometry: {
+            coordinates: [lon, lat],
+          },
+        } = mf;
+        return new Point(lat, lon, {name: String(marker)});
+      }),
+    );
+  }
+
   const tracks = waysOf(geometry).flatMap((way, i) => {
     const points = way.map(([lon, lat]) => new Point(lat, lon));
     const segments = limit > 1 ? chunk(points, limit) : [points];
