@@ -20,6 +20,33 @@ const logger = getLogger('app');
 slug.defaults.mode = 'rfc3986';
 
 /*
+ * `filename` is plain ASCII, and slug drops the letters it has no
+ * transliteration for, which leaves a Hebrew name barely readable. Browsers
+ * prefer `filename*`, which carries the original name, and only clients that
+ * do not know it fall back on the other.
+ *
+ * `encodeURIComponent` leaves `'()*` as they are, but RFC 5987 does not allow
+ * them in the value.
+ */
+function contentDisposition(fileName: string): string {
+  const fallback = encodeURI(
+    slug(fileName, {
+      replacement: ' ',
+      symbols: false,
+      remove: null,
+      lower: false,
+      charmap: slug.charmap,
+      multicharmap: slug.multicharmap,
+    }),
+  );
+  const original = encodeURIComponent(fileName).replace(
+    /['()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+  return `attachment; filename="${fallback}"; filename*=UTF-8''${original}`;
+}
+
+/*
  * A route per format rather than a `format` query param, so the URL a user
  * bookmarks or pastes says what it hands back and `metricsMiddleware` splits
  * the latency histogram by format for free — the route pattern is already its
@@ -36,18 +63,8 @@ function createHandler(
     logger.profile(relationId);
     try {
       const {fileName, contentType, body} = await getRelation(request);
-      const safeFileName = encodeURI(
-        slug(fileName, {
-          replacement: ' ',
-          symbols: false,
-          remove: null,
-          lower: false,
-          charmap: slug.charmap,
-          multicharmap: slug.multicharmap,
-        }),
-      );
       res.set({
-        'Content-Disposition': `attachment; filename="${safeFileName}"`,
+        'Content-Disposition': contentDisposition(fileName),
         'Content-Type': contentType,
       });
       res.send(body);
@@ -62,7 +79,9 @@ function createHandler(
  * can throw its way to a 400 without a try/catch at the call site.
  */
 const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
+  // Express can only drop the connection here, so log why.
   if (res.headersSent) {
+    logger.error(`failed mid-response - ${req.originalUrl}`, error);
     next(error);
     return;
   }
@@ -85,7 +104,7 @@ const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
   }
 
   logger.error(`failed handling request - ${req.originalUrl}`, error);
-  res.set('Content-Type', 'text/plain').status(500).send('An error occured');
+  res.set('Content-Type', 'text/plain').status(500).send('An error occurred');
 };
 
 /*
@@ -147,8 +166,6 @@ process.once('SIGTERM', () => {
     server.close(() => {
       logger.info('API listener closed');
     });
-    // Keep-alive sockets sitting idle would otherwise hold `close` open.
-    server.closeIdleConnections();
     stopMetricsServer();
   }, DRAIN_MS).unref();
 });

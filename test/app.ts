@@ -111,7 +111,7 @@ describe('App', () => {
         );
         assert.equal(
           response.headers.get('Content-Disposition'),
-          `attachment; filename="Trail-26-01-02.${format}"`,
+          `attachment; filename="Trail-26-01-02.${format}"; filename*=UTF-8''Trail-26-01-02.${format}`,
         );
         assert.equal(await response.text(), `${format} body`);
       });
@@ -163,23 +163,31 @@ describe('App', () => {
     it('encodes spaces', async () => {
       assert.equal(
         await dispositionOf('My Trail.gpx'),
-        'attachment; filename="My%20Trail.gpx"',
+        `attachment; filename="My%20Trail.gpx"; filename*=UTF-8''My%20Trail.gpx`,
       );
     });
 
-    it('removes accents, and characters that are special in a path or header', async () => {
+    it('escapes characters that are special in a path or header', async () => {
       assert.equal(
         await dispositionOf('Café: a/b"\r\nX-Evil.gpx'),
-        'attachment; filename="Cafe%20ab%20X-Evil.gpx"',
+        `attachment; filename="Cafe%20ab%20X-Evil.gpx"; filename*=UTF-8''Caf%C3%A9%3A%20a%2Fb%22%0D%0AX-Evil.gpx`,
       );
     });
 
-    it('transliterates a name in another script', async () => {
-      const disposition = await dispositionOf('שביל ישראל.gpx');
-      assert.match(
-        disposition ?? '',
-        /^attachment; filename="[a-z]+%20[a-z]+\.gpx"$/i,
+    it('escapes what encodeURIComponent leaves but the header does not allow', async () => {
+      const disposition = await dispositionOf("It's (a) *trail*.gpx");
+      assert.equal(
+        disposition?.split("UTF-8''")[1],
+        'It%27s%20%28a%29%20%2Atrail%2A.gpx',
       );
+    });
+
+    it('keeps the original name next to a transliterated one', async () => {
+      const disposition = await dispositionOf('שביל ישראל.gpx');
+      const [fallback, original] =
+        disposition?.split("; filename*=UTF-8''") ?? [];
+      assert.match(fallback, /^attachment; filename="[a-z]+%20[a-z]+\.gpx"$/i);
+      assert.equal(decodeURIComponent(original), 'שביל ישראל.gpx');
     });
   });
 
@@ -243,7 +251,7 @@ describe('App', () => {
     it('answers 500 to anything else, without exposing the error', async () => {
       failWith(new Error('secret'));
       const response = await get('/osm2gpx?relationId=1');
-      await assertError(response, 500, 'An error occured');
+      await assertError(response, 500, 'An error occurred');
       assertLogged('error');
     });
 
@@ -265,6 +273,7 @@ describe('App', () => {
         const response = await get('/osm2gpx?relationId=1');
         await response.text();
       });
+      assertLogged('error');
     });
 
     it('answers 404 to an unknown path', async () => {
