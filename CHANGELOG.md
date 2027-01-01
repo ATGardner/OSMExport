@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.9.5](https://github.com/ATGardner/OSMExport/compare/v2.9.4...v2.9.5) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** update dependency slug to v12.0.2 ([#744](https://github.com/ATGardner/OSMExport/issues/744)) ([f3c628a](https://github.com/ATGardner/OSMExport/commit/f3c628a0708a686157cdb70152b1f770e5217f8a))
+
 ## [2.9.4](https://github.com/ATGardner/OSMExport/compare/v2.9.3...v2.9.4) (2026-12-31)
 
 
